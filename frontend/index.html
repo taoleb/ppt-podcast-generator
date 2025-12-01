@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPT双人播客视频生成器</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 背景装饰 -->
+    <div class="bg-decoration">
+        <div class="bg-gradient"></div>
+        <div class="bg-grid"></div>
+        <div class="bg-glow glow-1"></div>
+        <div class="bg-glow glow-2"></div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 头部 -->
+        <header class="header">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="6" y="10" width="36" height="28" rx="3" stroke="currentColor" stroke-width="2"/>
+                    <circle cx="18" cy="32" r="4" fill="currentColor"/>
+                    <circle cx="30" cy="32" r="4" fill="currentColor"/>
+                    <path d="M14 20h8M14 24h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M26 18v8l6-4-6-4z" fill="currentColor"/>
+                </svg>
+                <h1>PPT双人播客生成器</h1>
+            </div>
+            <p class="subtitle">将PPT转换为双人对话播客视频，AI自动生成脚本与语音</p>
+        </header>
+
+        <!-- 进度指示器 -->
+        <div class="progress-indicator">
+            <div class="step active" data-step="1">
+                <div class="step-number">1</div>
+                <div class="step-label">上传文件</div>
+            </div>
+            <div class="step-line"></div>
+            <div class="step" data-step="2">
+                <div class="step-number">2</div>
+                <div class="step-label">编辑脚本</div>
+            </div>
+            <div class="step-line"></div>
+            <div class="step" data-step="3">
+                <div class="step-number">3</div>
+                <div class="step-label">选择语音</div>
+            </div>
+            <div class="step-line"></div>
+            <div class="step" data-step="4">
+                <div class="step-number">4</div>
+                <div class="step-label">生成视频</div>
+            </div>
+        </div>
+
+        <!-- 步骤1: 上传文件 -->
+        <section class="step-section" id="step-1">
+            <h2 class="section-title">
+                <span class="title-icon">📁</span>
+                上传PPT文件
+            </h2>
+            
+            <div class="upload-area" id="ppt-upload-area">
+                <div class="upload-content">
+                    <svg class="upload-icon" viewBox="0 0 64 64" fill="none">
+                        <path d="M32 8v32M20 28l12-12 12 12" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M8 44v8a4 4 0 004 4h40a4 4 0 004-4v-8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                    <p class="upload-text">拖拽文件到此处或点击上传</p>
+                    <p class="upload-hint">支持 .pptx 和 .pdf 格式</p>
+                    <input type="file" id="ppt-input" accept=".pptx,.pdf" hidden>
+                </div>
+                <div class="upload-progress" id="upload-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill"></div>
+                    </div>
+                    <span class="progress-text">上传中...</span>
+                </div>
+            </div>
+
+            <!-- 幻灯片预览 -->
+            <div class="slides-preview" id="slides-preview" style="display: none;">
+                <h3 class="preview-title">幻灯片预览 (<span id="slide-count">0</span>页)</h3>
+                <div class="slides-grid" id="slides-grid"></div>
+            </div>
+
+            <!-- 参考音频上传(可选) -->
+            <div class="audio-upload-section" id="audio-upload-section" style="display: none;">
+                <h3 class="section-subtitle">
+                    <span class="title-icon">🎙️</span>
+                    声音克隆（可选）
+                </h3>
+                <p class="section-desc">上传10秒左右的参考音频，克隆特定人声</p>
+                
+                <div class="audio-upload-grid">
+                    <div class="audio-upload-card">
+                        <div class="speaker-badge s1">S1 主持人</div>
+                        <div class="audio-dropzone" id="audio-s1-dropzone">
+                            <svg viewBox="0 0 24 24" fill="none" class="mic-icon">
+                                <path d="M12 1a4 4 0 00-4 4v6a4 4 0 008 0V5a4 4 0 00-4-4z" stroke="currentColor" stroke-width="2"/>
+                                <path d="M19 10v1a7 7 0 01-14 0v-1M12 18v4M8 22h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <span>点击上传音频</span>
+                            <input type="file" id="audio-s1-input" accept="audio/*" hidden>
+                        </div>
+                        <div class="audio-text-input">
+                            <label for="audio-s1-text">参考音频文本内容：</label>
+                            <textarea id="audio-s1-text" placeholder="请输入参考音频中说的文字内容（可选，有助于提升克隆效果）" rows="2"></textarea>
+                        </div>
+                        <div class="audio-status" id="audio-s1-status"></div>
+                    </div>
+                    
+                    <div class="audio-upload-card">
+                        <div class="speaker-badge s2">S2 嘉宾</div>
+                        <div class="audio-dropzone" id="audio-s2-dropzone">
+                            <svg viewBox="0 0 24 24" fill="none" class="mic-icon">
+                                <path d="M12 1a4 4 0 00-4 4v6a4 4 0 008 0V5a4 4 0 00-4-4z" stroke="currentColor" stroke-width="2"/>
+                                <path d="M19 10v1a7 7 0 01-14 0v-1M12 18v4M8 22h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <span>点击上传音频</span>
+                            <input type="file" id="audio-s2-input" accept="audio/*" hidden>
+                        </div>
+                        <div class="audio-text-input">
+                            <label for="audio-s2-text">参考音频文本内容：</label>
+                            <textarea id="audio-s2-text" placeholder="请输入参考音频中说的文字内容（可选，有助于提升克隆效果）" rows="2"></textarea>
+                        </div>
+                        <div class="audio-status" id="audio-s2-status"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-next" id="btn-to-step-2" disabled>
+                下一步：生成对话脚本
+                <svg viewBox="0 0 24 24" fill="none" class="btn-icon">
+                    <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </section>
+
+        <!-- 步骤2: 编辑脚本 -->
+        <section class="step-section" id="step-2" style="display: none;">
+            <h2 class="section-title">
+                <span class="title-icon">📝</span>
+                编辑对话脚本
+            </h2>
+
+            <!-- 脚本设置 -->
+            <div class="script-settings">
+                <div class="setting-group">
+                    <label>播客主题</label>
+                    <input type="text" id="topic-input" placeholder="可选，留空将自动从PPT推断">
+                </div>
+                <div class="setting-group">
+                    <label>对话风格</label>
+                    <select id="style-select">
+                        <option value="轻松自然">轻松自然</option>
+                        <option value="专业严谨">专业严谨</option>
+                        <option value="幽默风趣">幽默风趣</option>
+                        <option value="深度访谈">深度访谈</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label>主持人角色</label>
+                    <input type="text" id="host-role-input" value="主持人" placeholder="如：科技博主">
+                </div>
+                <div class="setting-group">
+                    <label>嘉宾角色</label>
+                    <input type="text" id="guest-role-input" value="专家嘉宾" placeholder="如：行业专家">
+                </div>
+            </div>
+
+            <button class="btn btn-secondary" id="btn-generate-script">
+                <svg viewBox="0 0 24 24" fill="none" class="btn-icon">
+                    <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                AI生成对话脚本
+            </button>
+
+            <!-- 脚本编辑器 -->
+            <div class="script-editor" id="script-editor" style="display: none;">
+                <div class="editor-header">
+                    <span class="editor-info">
+                        预计时长：<strong id="estimated-duration">--</strong>
+                    </span>
+                    <div class="editor-actions">
+                        <button class="btn btn-sm" id="btn-expand-all">展开全部</button>
+                        <button class="btn btn-sm" id="btn-collapse-all">折叠全部</button>
+                    </div>
+                </div>
+                
+                <div class="script-pages" id="script-pages"></div>
+            </div>
+
+            <div class="step-actions">
+                <button class="btn btn-outline" id="btn-back-to-1">
+                    <svg viewBox="0 0 24 24" fill="none" class="btn-icon">
+                        <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    返回上一步
+                </button>
+                <button class="btn btn-primary btn-next" id="btn-to-step-3" disabled>
+                    下一步：选择语音
+                    <svg viewBox="0 0 24 24" fill="none" class="btn-icon">
+                        <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- 步骤3: 选择语音 -->
+        <section class="step-section" id="step-3" style="display: none;">
+            <h2 class="section-title">
+                <span class="title-icon">🔊</span>
+                选择语音
+            </h2>
+
+            <div class="voice-selection">
+                <!-- S1语音选择 -->
+                <div class="voice-card">
+                    <div class="voice-header">
+                        <div class="speaker-badge s1">S1 主持人</div>
+                        <span class="voice-mode" id="voice-mode-s1">预设语音</span>
+                    </div>
+                    
+                    <div class="voice-options" id="voice-options-s1">
+                        <div class="voice-loading">
+                            <div class="spinner"></div>
+                            <span>加载语音列表...</span>
+                        </div>
+                    </div>
+                    
+                    <div class="selected-voice" id="selected-voice-s1">
+                        <span class="selected-label">已选择：</span>
+                        <span class="selected-name">未选择</span>
+                    </div>
+                </div>
+
+                <!-- S2语音选择 -->
+                <div class="voice-card">
+                    <div class="voice-header">
+                        <div class="speaker-badge s2">S2 嘉宾</div>
+                        <span class="voice-mode" id="voice-mode-s2">预设语音</span>
+                    </div>
+                    
+                    <div class="voice-options" id="voice-options-s2">
+                        <div class="voice-loading">
+                            <div class="spinner"></div>
+                            <span>加载语音列表...</span>
+                        </div>
+                    </div>
+                    
+                    <div class="selected-voice" id="selected-voice-s2">
+                        <span class="selected-label">已选择：</span>
+                        <span class="selected-name">未选择</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-actions">
+                <button class="btn btn-outline" id="btn-back-to-2">
+                    <svg viewBox="0 0 24 24" fill="none" class="btn-icon">
+                        <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    返回上一步
+                </button>
+                <button class="btn btn-primary btn-next" id="btn-to-step-4" disabled>
+                    下一步：生成视频
+                    <svg viewBox="0 0 24 24" fill="none" class="btn-icon">
+                        <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- 步骤4: 生成视频 -->
+        <section class="step-section" id="step-4" style="display: none;">
+            <h2 class="section-title">
+                <span class="title-icon">🎬</span>
+                生成视频
+            </h2>
+
+            <div class="generation-panel">
+                <!-- 生成设置 -->
+                <div class="gen-settings">
+                    <div class="setting-group">
+                        <label>翻页过渡时长</label>
+                        <select id="transition-duration">
+                            <option value="0.3">快速 (0.3秒)</option>
+                            <option value="0.5" selected>标准 (0.5秒)</option>
+                            <option value="0.8">缓慢 (0.8秒)</option>
+                            <option value="0">无过渡</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 生成按钮 -->
+                <button class="btn btn-primary btn-large" id="btn-generate-video">
+                    <svg viewBox="0 0 24 24" fill="none" class="btn-icon">
+                        <polygon points="5 3 19 12 5 21 5 3" fill="currentColor"/>
+                    </svg>
+                    开始生成视频
+                </button>
+
+                <!-- 生成进度 -->
+                <div class="generation-progress" id="generation-progress" style="display: none;">
+                    <div class="progress-ring">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="progress-bg" cx="50" cy="50" r="45"/>
+                            <circle class="progress-fill" cx="50" cy="50" r="45" id="progress-ring-fill"/>
+                        </svg>
+                        <span class="progress-percent" id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-status">
+                        <p class="status-text" id="progress-status-text">准备中...</p>
+                        <div class="status-steps">
+                            <div class="status-step" id="status-tts">
+                                <span class="step-icon">🎙️</span>
+                                <span>语音合成</span>
+                            </div>
+                            <div class="status-step" id="status-video">
+                                <span class="step-icon">🎬</span>
+                                <span>视频生成</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 生成结果 -->
+                <div class="generation-result" id="generation-result" style="display: none;">
+                    <div class="result-success">
+                        <svg viewBox="0 0 64 64" fill="none" class="success-icon">
+                            <circle cx="32" cy="32" r="28" stroke="currentColor" stroke-width="3"/>
+                            <path d="M20 32l8 8 16-16" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <h3>视频生成成功！</h3>
+                        <p class="result-info">
+                            时长：<span id="result-duration">--</span> | 
+                            分辨率：<span id="result-resolution">--</span>
+                        </p>
+                    </div>
+                    
+                    <div class="video-preview">
+                        <video id="video-player" controls></video>
+                    </div>
+                    
+                    <div class="result-actions">
+                        <button class="btn btn-primary" id="btn-download-video">
+                            <svg viewBox="0 0 24 24" fill="none" class="btn-icon">
+                                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            下载视频
+                        </button>
+                        <button class="btn btn-outline" id="btn-new-project">
+                            <svg viewBox="0 0 24 24" fill="none" class="btn-icon">
+                                <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            新建项目
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-actions">
+                <button class="btn btn-outline" id="btn-back-to-3">
+                    <svg viewBox="0 0 24 24" fill="none" class="btn-icon">
+                        <path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    返回上一步
+                </button>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>PPT双人播客视频生成器 v1.0 | Powered by Qwen3-VL & MOSS-TTSD</p>
+        </footer>
+    </div>
+
+    <!-- Toast通知 -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
+
